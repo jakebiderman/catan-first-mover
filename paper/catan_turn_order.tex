@@ -1,0 +1,226 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,microtype,xcolor,booktabs,graphicx,amsmath,amssymb,caption,hyperref}
+\usepackage[T1]{fontenc}
+\captionsetup{font=small,labelfont=bf}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black,citecolor=black}
+\title{First-Mover Advantage in \textit{Catan}:\\ Evidence from 268{,}438 Online Games}
+\author{Jacob Biderman}
+\date{November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent In the competitive strategy game \textit{Catan}, players are randomly assigned initial turn order. The game's mechanics attempt to balance any first-mover advantage, but the efficacy of those mechanisms has never been empirically tested. Using 268{,}438 ranked four-player games from the online \textit{Catan} platform colonist.io, I test first-mover advantage by comparing win rates among randomly assigned players. In practice, the player in first position wins 26.14\% of games. That win rate decreases monotonically for each successive player to the final player's win rate, 23.81\%. The first-versus-last gap of 2.33 percentage points results in the first-position player winning approximately 10\% more often than the fourth-position player, consistent across skill levels. Within-player analysis confirms this trend.
+\end{abstract}
+
+\section{Introduction}
+In \textit{Catan}, play order is set before the game begins: a first-position player is randomly assigned, usually by a dice roll, or, in online play, by a random number generator (RNG). Players then place their initial settlements in a ``snake'' order (1--2--3--4, then 4--3--2--1) and take turns in the same order. Therefore, the first-position player has a completely free choice of options; the second-position player has a free choice except one; the third-position player has a free choice except two; and so on. In theory, the snake order balances this inequality by allowing the fourth-place player to ``coordinate'' their locations. Whether these features truly balance out is a long-standing question among players, but credible answers are difficult to obtain from tabletop play because samples are small.
+
+On colonist.io, turn order in ranked matchmaking is assigned by the platform, so seat is random by design. This paper uses a large sample of ranked four-player base games to estimate (i) the win rate by seat, (ii) whether the seat effect varies with player skill, and (iii) how much of the effect is attributable to the mechanical tempo advantage of moving earlier within each round.
+
+\section{Data}
+\subsection{Source and unit of observation}
+Game records were obtained from colonist.io's public profile pages, which display each player's recent game history. For each game, the record includes the game settings, total turn count, duration, start time, and, for each participant, username, turn position, final victory points (VPs), finishing rank, a quit-with-penalty flag, and a human/bot flag. Games were scraped individually and deduplicated by game ID.
+
+\subsection{Sample restrictions}
+We retain ranked four-player base games (base map, 10 victory points to win, public matchmaking, platform-assigned order). Turn position is recorded only for more recent games (from July 31, 2024 onward), so older games are excluded. A game is \emph{completed} if exactly one player reached the victory-point target (10 or more victory points); 1{,}357 games (0.51\%) had no such player and are excluded from win-rate calculations. Games in which any player quit or was replaced by a bot (84{,}176 completed games, 31.8\% of all games) are excluded from the main sample, since bots play mechanistically differently from people; including them is a robustness check. The main sample therefore contains 182{,}905 completed games with four human players throughout.
+
+\subsection{Sampling design}
+The sample was assembled by breadth-first link-tracing on the co-play network. A starting set of eleven players was drawn from two strata: mid-rated players (the author and recent opponents) and high-rated players from the season leaderboard. For each sampled player, all qualifying games in their history were recorded and every human co-participant was added to a queue; players already processed were skipped. In the first phase (42{,}057 games) players were drawn from the queue in first-in-first-out order; thereafter (102{,}016 games) the next player was drawn uniformly at random from the queue, which spreads the sample further from the seeds. Finally, to increase the number of players with known ratings, we drew 2{,}067 players uniformly at random from the full season leaderboard of 23{,}114 rated players and collected their histories (124{,}365 additional games). Requests were rate-limited to one every 1.5 to 3 seconds.
+
+The final dataset contains 268{,}438 games involving 119{,}174 distinct players, of whom 4{,}402 were sampled directly. Games span July 31, 2024 to November 18, 2026, with the majority of games occurring after September 1, 2026. The median game lasts 74 turns and 27 minutes. Because each player's history covers only their most recent games, our sample is concentrated in recent months (72\% of games were played after September 1, 2026) and cannot by itself describe activity over time. Colonist.io's game IDs, however, are assigned sequentially: in our data the ID rises almost perfectly with start time (correlation 0.997; only 0.31\% of consecutive games out of order). The slope of game ID against time within each month therefore estimates the number of games created per day across the whole platform, independent of how our sample was drawn. Figure~\ref{fig:months} shows that the platform roughly doubled over the period, from about 119{,}000 new games per day in mid-2024 to about 236{,}000 in late 2026, with step increases in early 2025 and January 2026. This counter covers all games created on the platform (including casual, private, and bot games), not only ranked four-player games.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.72\textwidth]{figures/fig_months.pdf}
+\caption{Games created per day on colonist.io, estimated from the slope of sequential game IDs against start time within each month (all game types). Months with fewer than 50 games in our data are omitted.}\label{fig:months}
+\end{figure}
+
+\subsection{Player ratings}
+\href{http://colonist.io}{Colonist.io} has a built-in matchmaker rating system, comparable to ELO rating. Game records do not include ratings, and ratings are not tracked historically. We retrieved the platform's full season leaderboard, which lists all 23{,}114 players with a current base-game rating (mean 1389, s.d.\ 135, range 854--1970), and attached these ratings to every player in our data, including opponents. 3{,}007 of our 4{,}402 directly sampled players are rated; they are somewhat stronger than the rated population (median 1409 versus 1384; Figure~\ref{fig:ratings}). Players still in placement matches, or with low activity this season, have no rating. Ratings are measured at collection time rather than at game time. We treat ratings as a proxy for persistent skill and validate our findings on skill by within-player comparisons.
+
+\section{Identification and methods}
+Because seat is assigned by the platform, it is independent of player characteristics; the seat effect is therefore identified by simple comparisons of win rates, even though the sample of players is not representative. As a check, mean player rating is essentially identical across seats (1463.8, 1463.6, 1463.5, 1463.6 for seats 1 to 4; ANOVA $p=0.93$).
+
+The primary outcome is an indicator for winning. Final victory points are not used as the main outcome because the winner's score is capped at the target and losers' scores largely reflect game length. Let $p_s$ denote the share of games won by seat $s$. We test the null hypothesis $H_0\!: p_1=p_2=p_3=p_4=\tfrac14$ with a $\chi^2_3$ goodness-of-fit test and report pairwise differences $p_1-p_s$.
+
+For heterogeneity by skill, we construct player--game observations for rated players, assign players to rating quintiles, and estimate seat-specific win rates within each quintile. Because each sampled player contributes many games, standard errors are clustered by player. We test equality of the seat~1 minus seat~4 gap across quintiles with an inverse-variance-weighted $\chi^2_4$ statistic.
+
+\section{Results}
+\subsection{Main estimates}
+First, we consider win rates by seat in Table~\ref{tab:main} and Figure~\ref{fig:seat}, comparing with the win rate of a theoretical, balanced game design of 25\%.
+
+\begin{table}[htbp]\centering\small
+\caption{Win rate by turn position, main sample: completed games without quits or bots ($n=182{,}905$)}\label{tab:main}
+\begin{tabular}{lrccc}\toprule
+Seat & Wins & Win rate, \% (s.e.) & Gap vs.\ Seat 1, pp (s.e.) & Bonferroni $p$ \\ \midrule
+1st & 47{,}808 & 26.14 (0.10) & --- & --- \\
+2nd & 46{,}557 & 25.45 (0.10) & $-0.68$ (0.17) & $<0.001$ \\
+3rd & 44{,}990 & 24.60 (0.10) & $-1.54$ (0.17) & $<10^{-19}$ \\
+4th & 43{,}550 & 23.81 (0.10) & $-2.33$ (0.17) & $<10^{-43}$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_seat.pdf}
+\caption{Win rate by turn position with 95\% confidence intervals. Dashed line: 25\%.}\label{fig:seat}
+\end{figure}
+
+On \href{http://colonist.io}{colonist.io}, win rates decline monotonically from 26.14\% for the first player to 23.81\% for the last. Equality is decisively rejected ($\chi^2_3=225.3$, $p<0.001$), and each successive seat wins significantly less often than the first. In 1{,}000 games, the first player would be expected to win about 261, the second player 255, the third player 246, and the last 238.
+
+\subsection{Robustness}
+Several elements of this study must be evaluated for robustness. First, we changed the order in which we analyzed new players in our database, switching from pulling the next player sequentially to pulling them randomly, partway through the research. This shift increased the results' rigor, since sequential users are closer-connected and therefore may form a non-random subset. By analyzing players from our list of known users randomly, we increase the scope of our research among the universe of \href{http://colonist.io}{colonist.io} players.
+
+Second, the universe of \href{http://colonist.io}{colonist.io} players changes over time as new players enter and leave the system.
+
+Third, the main sample excludes games in which a player quit or was replaced by a bot. Adding those games back ($n=267{,}081$) gives a gap of $+2.45$~pp (s.e.\ 0.14), essentially the same as the main estimate.
+
+Fourth, the leaderboard draws provide the check least dependent on our starting players: these 2{,}067 players were drawn uniformly at random from all 23{,}114 rated players rather than reached through the co-play network. Their games show a gap of $+2.19$~pp (s.e.\ 0.25), statistically indistinguishable from the main estimate, so the result does not depend on how the network crawl was seeded.
+
+Table~\ref{tab:robust} and Figure~\ref{fig:robust} re-estimate the seat~1 minus seat~4 gap across these subsamples. The estimate is similar across collection phases (2.2 to 2.7~pp, each within sampling error of the main estimate), even though the later phases reach different populations, and across calendar periods.
+
+\begin{table}[htbp]\centering\small
+\caption{Win rate (\%) by seat across subsamples}\label{tab:robust}
+\begin{tabular}{lrccccc}\toprule
+Subsample & $n$ & Seat 1 & Seat 2 & Seat 3 & Seat 4 & Gap 1--4, pp (s.e.) \\ \midrule
+Main sample & 182{,}905 & 26.1 & 25.5 & 24.6 & 23.8 & $+2.33$ (0.17) \\
+Including quits and bots & 267{,}081 & 26.3 & 25.4 & 24.5 & 23.8 & $+2.45$ (0.14) \\
+\midrule
+Sequential draws & 30{,}111 & 26.3 & 25.3 & 24.7 & 23.6 & $+2.69$ (0.41) \\
+Random draws & 69{,}911 & 26.2 & 25.4 & 24.6 & 23.9 & $+2.33$ (0.27) \\
+Leaderboard draws & 82{,}883 & 26.0 & 25.6 & 24.6 & 23.8 & $+2.19$ (0.25) \\
+\midrule
+Before Jul 2026 & 34{,}448 & 26.1 & 25.7 & 24.4 & 23.8 & $+2.26$ (0.38) \\
+Jul--Sep 2026 & 37{,}691 & 26.1 & 25.3 & 24.8 & 23.7 & $+2.42$ (0.36) \\
+Oct--Nov 2026 & 110{,}766 & 26.2 & 25.4 & 24.6 & 23.8 & $+2.32$ (0.21) \\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.7\textwidth]{figures/fig_robust.pdf}
+\caption{Seat 1 minus seat 4 win-rate gap across subsamples, 95\% CIs. Dashed line: main-sample estimate.}\label{fig:robust}
+\end{figure}
+
+\subsection{Heterogeneity by skill}
+Next, we ask whether seat-specific win rates differ by \textit{Catan} skill level. \textit{Catan} is a highly skill-based game, and higher-skill players may be better-positioned to capitalize on minor advantages presented by seat order. However, contrastingly, high-skill players may be able to balance the game more quickly or may take move order into account when making strategic decisions.
+
+Using \href{http://colonist.io}{colonist.io}'s built-in matchmaker rating (MMR), we divide players into quintiles, with cutoffs taken from the full leaderboard so that each quintile holds one fifth of all rated players. Every rated player in the main sample contributes their games, whether they were sampled directly or appeared as an opponent, giving 22{,}813 players and 470{,}126 player-games. Overall win rates rise with skill, as stronger players face weaker opponents on average, so comparisons should be made within rows.
+
+\begin{table}[htbp]\centering\small
+\caption{Win rate (\%) by seat within player rating quintiles; s.e.\ clustered by player}\label{tab:quint}
+\begin{tabular}{lcrrccccc}\toprule
+ & Rating & Players & Obs. & Seat 1 & Seat 2 & Seat 3 & Seat 4 & Gap 1--4, pp (s.e.) \\ \midrule
+Q1 & 854--1269 & 4402 & 34{,}918 & 20.8 & 20.4 & 19.9 & 18.4 & $+2.41$ (0.59) \\
+Q2 & 1270--1347 & 4539 & 55{,}453 & 23.9 & 23.4 & 22.1 & 21.5 & $+2.41$ (0.51) \\
+Q3 & 1348--1421 & 4617 & 83{,}014 & 25.8 & 25.4 & 23.8 & 23.5 & $+2.23$ (0.43) \\
+Q4 & 1422--1504 & 4609 & 114{,}842 & 26.4 & 26.2 & 25.4 & 24.4 & $+1.95$ (0.36) \\
+Q5 & 1505--1970 & 4646 & 181{,}899 & 28.4 & 27.1 & 26.9 & 26.1 & $+2.28$ (0.30) \\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_quintile.pdf}
+\caption{Seat 1 minus seat 4 gap by rating quintile, 95\% CIs clustered by player. Dashed line: pooled estimate.}\label{fig:quint}
+\end{figure}
+
+The first-versus-last gap is positive in every quintile and statistically indistinguishable across them (pooled $+2.22$~pp, s.e.\ 0.18; $\chi^2_4=0.86$, $p=0.93$). The gap is nearly constant across the rating distribution, ranging only from 2.0 to 2.4~pp. There is no evidence that skill eliminates, or meaningfully reduces, the first-player advantage over the observed rating range.
+
+\subsection{Within-player comparison}
+Because seat is randomized, between-player differences in skill cannot bias the pooled estimates, but they add noise and could in principle interact with the sampling design. A within-player design removes them entirely.
+
+We compare each sampled player's win rate in seats 2 to 4 with their own win rate in seat 1. The sample is the 2{,}375 directly sampled players with at least 50 completed games in the main sample (mean 75 games each; 177{,}702 player--games). We estimate a linear probability model of winning on seat indicators with player fixed effects, clustering standard errors by player.
+
+\begin{table}[htbp]\centering\small
+\caption{Within-player seat effects: change in win probability relative to the player's own seat-1 games (pp); player fixed effects, s.e.\ clustered by player}\label{tab:within}
+\begin{tabular}{lcc}\toprule
+Seat & Effect, pp (s.e.) & $p$ \\ \midrule
+2nd & $-0.42$ (0.30) & 0.16 \\
+3rd & $-1.39$ (0.30) & $<10^{-5}$ \\
+4th & $-1.98$ (0.29) & $<10^{-10}$ \\
+\bottomrule\end{tabular}\\[3pt]
+{\footnotesize Joint test: $\chi^2_3=56.9$, $p<10^{-11}$; 2{,}375 players, 177{,}702 player--games.}
+\end{table}
+
+The within-player estimates (Table~\ref{tab:within}) follow the pooled ones: the seat~4 penalty is 1.98~pp and the seat~3 penalty 1.39~pp, while the seat~2 penalty (0.42~pp) is smaller and not statistically significant within players. Figure~\ref{fig:within} shows the distribution of individual seat~1 minus seat~4 gaps (mean $+2.0$~pp, median $+2.2$~pp). 53.9\% of players do better from seat~1 than seat~4 and 44.5\% do worse; with roughly 19 games per seat, individual gaps are dominated by sampling noise. Indeed, the variance of individual gaps (222~pp$^2$) barely exceeds the average sampling variance (211~pp$^2$), implying a standard deviation of true player-level gaps of only about 3.3~pp. The gap is unrelated to a player's overall win rate ($r=-0.012$, $p=0.57$; Table~\ref{tab:terc}), consistent with the rating-quintile results and now including unrated players.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.6\textwidth]{figures/fig_within.pdf}
+\caption{Distribution of individual seat~1 minus seat~4 win-rate gaps among players with $\ge$50 games. Dashed line: mean.}\label{fig:within}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Win rate (\%) by seat within terciles of players' own overall win rate}\label{tab:terc}
+\begin{tabular}{lcccccc}\toprule
+Tercile & Own win rate & Seat 1 & Seat 2 & Seat 3 & Seat 4 & Gap 1--4, pp \\ \midrule
+Low & 8--24\% & 21.3 & 20.7 & 20.1 & 19.5 & $+1.78$ \\
+Mid & 24--28\% & 26.5 & 26.3 & 25.6 & 24.0 & $+2.54$ \\
+High & 28--49\% & 32.7 & 32.2 & 30.6 & 31.1 & $+1.55$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Beyond winning: the full finishing order}
+The seat effect is not confined to first place (Table~\ref{tab:order}). Earlier seats finish higher on average, score more points, finish second more often and last less often: seat~1 finishes last in 24.0\% of games against 25.8\% for seat~4. Even in the 91{,}547 games won by seat~2 or~3, seat~1 outscores seat~4 by 0.15~VP (s.e.\ 0.006), so the advantage reflects a generally stronger position rather than only a head start in the race to 10. Among all completed games, later seats also quit slightly more often (8.7\% vs.\ 9.3\%; $\chi^2_3$ test $p<10^{-18}$), consistent with weaker starting positions. By contrast, the winner's margin over the runner-up (2.47~VP on average; 28.7\% of games have a runner-up on 9) does not depend on the winner's seat: seat affects how often a player wins, not how decisively.
+
+\begin{table}[htbp]\centering\small
+\caption{Finishing outcomes by seat (main sample; quit rates from all completed games)}\label{tab:order}
+\begin{tabular}{lcccccc}\toprule
+Seat & Mean rank & Mean VP & 2nd (\%) & Last (\%) & Quit (\%) & Margin if winner (VP) \\ \midrule
+1 & 2.462 & 7.43 & 25.5 & 24.0 & 8.7 & 2.47 \\
+2 & 2.490 & 7.39 & 24.9 & 24.8 & 8.7 & 2.48 \\
+3 & 2.514 & 7.34 & 24.8 & 25.4 & 9.0 & 2.47 \\
+4 & 2.534 & 7.30 & 24.8 & 25.8 & 9.3 & 2.46 \\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Trends over time}
+Table~\ref{tab:trend} reports game characteristics by calendar quarter. The mean score of non-winners is essentially flat (trend -0.0060~VP per quarter, $p=0.07$), a change of under 0.06~VP across the full period; median game length and median game length and the share of games in which the winner finishes above 10 points are flat. The seat~1 minus seat~4 gap is stable at roughly 2 to 3~pp in the well-populated recent quarters; earlier quarters contain few games and are correspondingly noisy.
+
+\begin{table}[htbp]\centering\small
+\caption{Game characteristics by quarter (main sample)}\label{tab:trend}
+\begin{tabular}{lrccccc}\toprule
+Quarter & Games & Non-winner VP & Turns & Minutes & Win $>$10 VP (\%) & Gap 1--4 (s.e.) \\ \midrule
+2024 Q3 & 235 & 6.49 & 71 & 28.7 & 6.0 & $+7.2$ (4.6) \\
+2024 Q4 & 600 & 6.56 & 74 & 29.8 & 7.5 & $+5.2$ (2.9) \\
+2025 Q1 & 1{,}635 & 6.49 & 73 & 29.1 & 5.2 & $+4.2$ (1.8) \\
+2025 Q2 & 2{,}249 & 6.46 & 72 & 27.5 & 6.2 & $+3.8$ (1.5) \\
+2025 Q3 & 2{,}678 & 6.50 & 73 & 27.3 & 6.1 & $+2.5$ (1.4) \\
+2025 Q4 & 3{,}790 & 6.47 & 72 & 27.2 & 6.9 & $+2.5$ (1.1) \\
+2026 Q1 & 10{,}099 & 6.49 & 72 & 28.4 & 6.1 & $+1.3$ (0.7) \\
+2026 Q2 & 13{,}162 & 6.45 & 72 & 27.3 & 6.8 & $+2.1$ (0.6) \\
+2026 Q3 & 37{,}691 & 6.48 & 72 & 27.2 & 6.6 & $+2.4$ (0.4) \\
+2026 Q4 & 110{,}766 & 6.46 & 73 & 26.9 & 7.0 & $+2.3$ (0.2) \\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Tempo versus placement}
+The game ends on the winner's turn, so the total turn count identifies the winner's seat exactly. Game length is therefore a post-outcome variable and cannot be used as a control or for splitting the sample.
+
+It can, however, discipline a benchmark. Suppose each player $i$ has a latent round $T_i$ at which they would reach 10 points, drawn independently from a common distribution with survival function $S(r)=\Pr(T_i\ge r)$, and the winner is the first to reach it in turn order. Then $\Pr(\text{game reaches round } r)=S(r)^4$, so $S$ is identified from the observed distribution of winning rounds (median 18). Seat $s$ wins in round $r$ if $T_s=r$, earlier seats have $T_j>r$, and later seats have $T_j\ge r$:
+\[
+\Pr(\text{seat } s \text{ wins})=\sum_r \bigl[S(r)-S(r+1)\bigr]\,S(r+1)^{s-1}\,S(r)^{4-s}.
+\]
+This pure-tempo model predicts win rates of 27.6, 25.8, 24.1, 22.5\% for seats 1--4, a first-versus-last gap of 5.1~pp, roughly 2.2 times the observed 2.33~pp. Taken at face value, the tempo head start alone would produce a larger advantage than we see, and something narrows it: the snake draft, which gives the last player two consecutive initial placements and first pick of second settlements, is the natural candidate, as is strategic targeting of the leader (for example, robber placement). The model's independence assumption is strong, so this decomposition should be read as suggestive.
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{Sampling.} The link-tracing design is not a probability sample of colonist.io players. Seat randomization protects internal validity, but the population of games over-represents the seeds' networks and active players; the random-draw phases mitigate this.
+\item \textbf{Sample skill.} Directly sampled players win 25.9\% of their games and have a median rating of 1409 against 1384 for all rated players, so the sample tilts toward somewhat stronger-than-average players.
+\item \textbf{Top players.} Only 293 of 23{,}114 rated players are at or above 1700, so elite play is thinly represented even in the top quintile.
+\item \textbf{Ratings.} Ratings are current-season values taken from the leaderboard at the end of collection, not at game time, and are missing for players in placement matches or inactive this season.
+\item \textbf{Inference.} Pooled game-level tests treat games as independent; players recur across games. The player-clustered quintile analysis, which yields a similar pooled gap, provides a conservative check.
+\item \textbf{Board layout.} Each board itself is similarly randomized, leading to significant variation between games. Some boards may allow for a stronger second-position play, or even fourth-position play.
+\end{itemize}
+
+\section{Conclusion}
+In ranked four-player \textit{Catan} on colonist.io, the first player wins 26.14\% of games and the last 23.81\%. The advantage declines steadily with seat, is robust across subsamples, and is similar for weaker and stronger players. It is modest in absolute terms, about one extra win per 43 games relative to the last seat, but large enough that it is unlikely to be noise and large enough to matter for rating systems that treat seat as irrelevant.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=0.58\textwidth]{figures/fig_ratings.pdf}
+\caption{Distribution of current-season ratings: all rated players on the season leaderboard ($n=23{,}114$, shaded) and directly sampled players ($n=3{,}007$, outline).}\label{fig:ratings}
+\end{figure}
+
+\appendix
+\section{Data collection details}
+{\sloppy Games were retrieved from the JSON endpoint \texttt{/api/profile/\{username\}/history}, ratings from \texttt{/api/profile/\{username\}/ranked/\{season\}}, and the full season leaderboard from \texttt{/api/leaderboards/Classic4P/} (paged with \texttt{start} and \texttt{end} parameters). Qualifying games satisfy \texttt{gameType}$=6$, \texttt{eloType}$=4$ (ranked four-player base game), \texttt{mapSetting}$=0$, 10 victory points, not private, no manual order selection, and a complete set of \texttt{playOrder} values $\{1,2,3,4\}$. Crawl depth (hops from the nearest seed) ranges from 0 to 8; leaderboard-sampled players are recorded with depth $-1$.\par}
+
+\end{document}
